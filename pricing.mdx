@@ -1,53 +1,29 @@
 ---
 title: "Pricing and cost control"
-description: "FetchFox uses cost plus pricing, with many ways to lower cost"
+description: "How inference and proxy usage determine the cost of a job"
 ---
 
 import MetricsBasicResponse from '/snippets/metrics-basic-response.mdx';
 import ProxyCostTable from '/snippets/proxy-cost-table.mdx';
-import FetchfoxFeeTable from '/snippets/fetchfox-fee-table.mdx';
 
-FetchFox uses [cost plus pricing](https://en.wikipedia.org/wiki/Cost-plus_pricing), which means we charge a fixed fee on top of our underlying costs. The underlying costs for each scrape are network traffic through proxies, and the cost of AI usage. We pass on these costs directly, and add a FetchFox fee based on API usage.
-
-$$
-Your\ Price = Network\ Traffic + AI\ Usage * AI\ Surcharge + FetchFox\ Fees
-$$
-
-In `metrics`:
-
-- `cost.network` = proxy bandwidth cost
-- `cost.ai` = model token cost
-- `cost.fetchfox` = operation fees + AI surcharge
-
-Credits are USD-denominated (`1000` credits = `$1.00`).
+FetchFox bills only for AI inference and proxy traffic. API calls carry a $0 operation fee. Credits are denominated in US dollars (1,000 credits = $1).
 
 ## Viewing cost metrics
 
-Every call you make to FetchFox has a `metrics` field. This field includes a cost breakdown, showing how much of the cost for that call was for network traffic, AI usage, and FetchFox fees.
+The `metrics.cost` object reports usage in US dollars.
 
-Below is an example cost breakdown.
+| Field | Meaning |
+| --- | --- |
+| `ai` | Inference cost based on the model and tokens used. Calls using your own model key contribute $0. |
+| `network` | Proxy bandwidth cost based on bytes transferred and the tier used. |
+| `fetchfox` | Operation fees. This field is zero for new jobs. |
+| `total` | Sum of inference and proxy costs. |
+
+For example, a [scrape](/scrape-equals-crawl-extract) that uses $0.02 of inference and $0.00019 of proxy traffic costs $0.02019. The breakdown also shows how many visits, crawls, and extractions ran.
 
 <MetricsBasicResponse />
 
-In this example, you can see a summary of costs for network, AI, and FetchFox usage. You can also see a detailed breakdown showing which proxies were used for how much data, which AI models were used for how many tokens, and which FetchFox calls were used.
-
-## FetchFox fees
-
-FetchFox operation fees are:
-
-<FetchfoxFeeTable />
-
-FetchFox also applies a surcharge equal to **20% of AI usage cost**.
-
-<CostsTable />
-
-A [scrape call](/scrape-equals-crawl-extract) does not have its own charge, but it will incur costs from all the underlying operations.
-
-## Underlying cost
-
-There are two sources of underlying cost for each call to FetchFox: network traffic and AI usage.
-
-### Network costs
+## Proxy costs
 
 Network traffic is billed per byte and depends on proxy tier. Costs vary significantly by tier.
 
@@ -58,7 +34,7 @@ Read more about proxies:
 - [Why proxies are required to access some sites](/proxy-basics)
 - [Use automatic proxy selection](/auto-proxy)
 
-### AI costs
+## AI costs
 
 AI usage is billed by token usage. Larger context means higher AI cost.
 
