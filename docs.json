@@ -78,6 +78,10 @@
   "navbar": {
     "links": [
       {
+        "label": "Current documentation",
+        "href": "https://fetchfox.ai/docs"
+      },
+      {
         "label": "Support",
         "href": "mailto:support@fetchfoxai.com"
       }
